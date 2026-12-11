@@ -1,0 +1,2933 @@
+.github/workflows/build.yml
+
+
+
+name: Build APK TV Indonesia Live
+
+
+
+on:
+
+  push:
+
+    branches: [ "main", "master" ]
+
+  workflow_dispatch:
+
+
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+
+
+    steps:
+
+      - name: Checkout Kode Proyek
+
+        uses: actions/checkout@v4
+
+
+
+      - name: Siapkan Java JDK 17
+
+        uses: actions/setup-java@v4
+
+        with:
+
+          java-version: '17'
+
+          distribution: 'temurin'
+
+
+
+      - name: Siapkan Gradle
+
+        uses: gradle/actions/setup-gradle@v4
+
+        with:
+
+          gradle-version: '8.7'
+
+
+
+      - name: Kompilasi Menjadi File APK
+
+        run: gradle assembleDebug
+
+
+
+      - name: Unggah Hasil File APK
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: TV-Indonesia-Live-APK
+
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+
+
+settings.gradle.kts
+
+
+
+pluginManagement {
+
+    repositories {
+
+        google()
+
+        mavenCentral()
+
+        gradlePluginPortal()
+
+    }
+
+}
+
+dependencyResolutionManagement {
+
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+
+    repositories {
+
+        google()
+
+        mavenCentral()
+
+    }
+
+}
+
+rootProject.name = "TVIndonesiaLive"
+
+include(":app")
+
+
+
+build.gradle.kts
+
+
+
+plugins {
+
+    id("com.android.application") version "8.5.2" apply false
+
+    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+
+}
+
+
+
+gradle.properties
+
+
+
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+
+android.useAndroidX=true
+
+kotlin.code.style=official
+
+android.nonTransitiveRClass=true
+
+
+
+app/build.gradle.kts
+
+
+
+plugins {
+
+    id("com.android.application")
+
+    id("org.jetbrains.kotlin.android")
+
+}
+
+
+
+android {
+
+    namespace = "com.tvindonesialive.app"
+
+    compileSdk = 34
+
+
+
+    defaultConfig {
+
+        applicationId = "com.tvindonesialive.app"
+
+        minSdk = 24
+
+        targetSdk = 34
+
+        versionCode = 1
+
+        versionName = "1.0.0"
+
+
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    }
+
+
+
+    buildTypes {
+
+        release {
+
+            isMinifyEnabled = true
+
+            isShrinkResources = true
+
+            proguardFiles(
+
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+
+                "proguard-rules.pro"
+
+            )
+
+        }
+
+        debug {
+
+            isMinifyEnabled = false
+
+        }
+
+    }
+
+
+
+    compileOptions {
+
+        sourceCompatibility = JavaVersion.VERSION_17
+
+        targetCompatibility = JavaVersion.VERSION_17
+
+    }
+
+
+
+    kotlinOptions {
+
+        jvmTarget = "17"
+
+    }
+
+
+
+    buildFeatures {
+
+        viewBinding = true
+
+    }
+
+}
+
+
+
+dependencies {
+
+    implementation("androidx.core:core-ktx:1.13.1")
+
+    implementation("androidx.appcompat:appcompat:1.7.0")
+
+    implementation("com.google.android.material:material:1.12.0")
+
+    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+
+
+    val media3Version = "1.4.1"
+
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+
+    implementation("androidx.media3:media3-ui:$media3Version")
+
+
+
+    implementation("io.coil-kt:coil:2.7.0")
+
+}
+
+
+
+app/src/main/AndroidManifest.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:tools="http://schemas.android.com/tools">
+
+
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+
+
+    <application
+
+        android:allowBackup="true"
+
+        android:icon="@mipmap/ic_launcher"
+
+        android:label="@string/app_name"
+
+        android:roundIcon="@mipmap/ic_launcher_round"
+
+        android:supportsRtl="true"
+
+        android:theme="@style/Theme.TVIndonesiaLive"
+
+        android:usesCleartextTraffic="true"
+
+        tools:targetApi="34">
+
+
+
+        <activity
+
+            android:name=".MainActivity"
+
+            android:exported="true"
+
+            android:windowSoftInputMode="adjustPan">
+
+            <intent-filter>
+
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+
+            </intent-filter>
+
+        </activity>
+
+
+
+        <activity
+
+            android:name=".PlayerActivity"
+
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+
+            android:exported="false"
+
+            android:screenOrientation="sensor"
+
+            android:theme="@style/Theme.TVIndonesiaLive.Fullscreen" />
+
+
+
+    </application>
+
+
+
+</manifest>
+
+
+
+app/src/main/res/values/colors.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+
+    <color name="red_primary">#D32F2F</color>
+
+    <color name="red_dark">#9A0007</color>
+
+    <color name="red_light">#FF6659</color>
+
+
+
+    <color name="black_bg">#0F0F12</color>
+
+    <color name="surface_dark">#1A1A20</color>
+
+    <color name="surface_card">#22222A</color>
+
+    <color name="stroke_subtle">#32323E</color>
+
+
+
+    <color name="white">#FFFFFF</color>
+
+    <color name="text_primary">#F5F5F7</color>
+
+    <color name="text_secondary">#A0A0B0</color>
+
+    <color name="status_unavailable">#757575</color>
+
+    <color name="gold_favorite">#FFC107</color>
+
+</resources>
+
+
+
+app/src/main/res/values/strings.xml
+
+
+
+<resources>
+
+    <string name="app_name">TV Indonesia Live</string>
+
+    <string name="search_hint">Cari channel TV (contoh: TVRI, CNN, Kompas)...</string>
+
+    <string name="nav_home">Beranda</string>
+
+    <string name="nav_category">Kategori</string>
+
+    <string name="nav_favorite">Favorit</string>
+
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="status_live">LIVE HD</string>
+
+    <string name="status_unavailable">Siaran Belum Tersedia</string>
+
+    <string name="empty_favorite">Belum ada channel favorit.\nTekan ikon bintang pada kartu channel untuk menyimpan.</string>
+
+    <string name="empty_search">Channel tidak ditemukan.</string>
+
+</resources>
+
+
+
+app/src/main/res/values/themes.xml
+
+
+
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.TVIndonesiaLive" parent="Theme.Material3.Dark.NoActionBar">
+
+        <item name="colorPrimary">@color/red_primary</item>
+
+        <item name="colorOnPrimary">@color/white</item>
+
+        <item name="android:windowBackground">@color/black_bg</item>
+
+        <item name="android:statusBarColor">@color/black_bg</item>
+
+        <item name="android:navigationBarColor">@color/surface_dark</item>
+
+    </style>
+
+
+
+    <style name="Theme.TVIndonesiaLive.Fullscreen" parent="Theme.TVIndonesiaLive">
+
+        <item name="android:windowFullscreen">true</item>
+
+        <item name="android:windowBackground">#000000</item>
+
+    </style>
+
+</resources>
+
+
+
+app/src/main/res/drawable/bg_card_channel.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:shape="rectangle">
+
+    <solid android:color="@color/surface_card" />
+
+    <corners android:radius="14dp" />
+
+    <stroke
+
+        android:width="1dp"
+
+        android:color="@color/stroke_subtle" />
+
+</shape>
+
+
+
+app/src/main/res/drawable/bg_badge_live.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:shape="rectangle">
+
+    <solid android:color="@color/red_primary" />
+
+    <corners android:radius="6dp" />
+
+</shape>
+
+
+
+app/src/main/res/drawable/ic_tv_placeholder.xml
+
+
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:width="48dp"
+
+    android:height="48dp"
+
+    android:viewportWidth="24"
+
+    android:viewportHeight="24">
+
+    <path
+
+        android:fillColor="#FFFFFF"
+
+        android:pathData="M21,3L3,3c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h5v2h8v-2h5c1.1,0 1.99,-0.9 1.99,-2L23,5c0,-1.1 -0.9,-2 -2,-2zM21,17L3,17L3,5h18v12z" />
+
+</vector>
+
+
+
+app/src/main/res/menu/bottom_nav_menu.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+
+        android:id="@+id/menu_home"
+
+        android:icon="@android:drawable/ic_media_play"
+
+        android:title="@string/nav_home" />
+
+    <item
+
+        android:id="@+id/menu_category"
+
+        android:icon="@android:drawable/ic_dialog_dialer"
+
+        android:title="@string/nav_category" />
+
+    <item
+
+        android:id="@+id/menu_favorite"
+
+        android:icon="@android:drawable/btn_star_big_off"
+
+        android:title="@string/nav_favorite" />
+
+    <item
+
+        android:id="@+id/menu_settings"
+
+        android:icon="@android:drawable/ic_menu_preferences"
+
+        android:title="@string/nav_settings" />
+
+</menu>
+
+
+
+app/src/main/res/layout/activity_main.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+    xmlns:tools="http://schemas.android.com/tools"
+
+    android:layout_width="match_parent"
+
+    android:layout_height="match_parent"
+
+    android:background="@color/black_bg"
+
+    tools:context=".MainActivity">
+
+
+
+    <LinearLayout
+
+        android:id="@+id/headerLayout"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:background="@color/surface_dark"
+
+        android:gravity="center_vertical"
+
+        android:orientation="horizontal"
+
+        android:paddingHorizontal="16dp"
+
+        android:paddingVertical="14dp"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent">
+
+
+
+        <View
+
+            android:layout_width="6dp"
+
+            android:layout_height="24dp"
+
+            android:background="@color/red_primary" />
+
+
+
+        <TextView
+
+            android:id="@+id/tvHeaderTitle"
+
+            android:layout_width="0dp"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginStart="10dp"
+
+            android:layout_weight="1"
+
+            android:text="@string/app_name"
+
+            android:textColor="@color/white"
+
+            android:textSize="20sp"
+
+            android:textStyle="bold" />
+
+
+
+        <TextView
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            android:background="@drawable/bg_badge_live"
+
+            android:paddingHorizontal="8dp"
+
+            android:paddingVertical="3dp"
+
+            android:text="ID • LIVE"
+
+            android:textColor="@color/white"
+
+            android:textSize="11sp"
+
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+
+
+    <com.google.android.material.textfield.TextInputLayout
+
+        android:id="@+id/searchLayout"
+
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:layout_marginHorizontal="16dp"
+
+        android:layout_marginTop="12dp"
+
+        app:boxBackgroundColor="@color/surface_card"
+
+        app:boxCornerRadiusBottomEnd="12dp"
+
+        app:boxCornerRadiusBottomStart="12dp"
+
+        app:boxCornerRadiusTopEnd="12dp"
+
+        app:boxCornerRadiusTopStart="12dp"
+
+        app:boxStrokeColor="@color/red_primary"
+
+        app:endIconMode="clear_text"
+
+        app:hintEnabled="false"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+
+        app:startIconDrawable="@android:drawable/ic_menu_search"
+
+        app:startIconTint="@color/text_secondary">
+
+
+
+        <com.google.android.material.textfield.TextInputEditText
+
+            android:id="@+id/etSearch"
+
+            android:layout_width="match_parent"
+
+            android:layout_height="wrap_content"
+
+            android:hint="@string/search_hint"
+
+            android:imeOptions="actionSearch"
+
+            android:inputType="text"
+
+            android:maxLines="1"
+
+            android:paddingVertical="12dp"
+
+            android:textColor="@color/white"
+
+            android:textColorHint="@color/text_secondary"
+
+            android:textSize="14sp" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+
+
+    <HorizontalScrollView
+
+        android:id="@+id/categoryScrollView"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:layout_marginTop="8dp"
+
+        android:clipToPadding="false"
+
+        android:paddingHorizontal="16dp"
+
+        android:scrollbars="none"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/searchLayout">
+
+
+
+        <com.google.android.material.chip.ChipGroup
+
+            android:id="@+id/chipGroupCategory"
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            app:selectionRequired="true"
+
+            app:singleSelection="true">
+
+
+
+            <com.google.android.material.chip.Chip
+
+                android:id="@+id/chipAll"
+
+                style="@style/Widget.Material3.Chip.Filter"
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:checked="true"
+
+                android:text="Semua"
+
+                android:textColor="@color/white"
+
+                app:chipBackgroundColor="@color/surface_card"
+
+                app:checkedIconVisible="false" />
+
+
+
+            <com.google.android.material.chip.Chip
+
+                android:id="@+id/chipNasional"
+
+                style="@style/Widget.Material3.Chip.Filter"
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:text="Nasional"
+
+                android:textColor="@color/white"
+
+                app:chipBackgroundColor="@color/surface_card"
+
+                app:checkedIconVisible="false" />
+
+
+
+            <com.google.android.material.chip.Chip
+
+                android:id="@+id/chipBerita"
+
+                style="@style/Widget.Material3.Chip.Filter"
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:text="Berita"
+
+                android:textColor="@color/white"
+
+                app:chipBackgroundColor="@color/surface_card"
+
+                app:checkedIconVisible="false" />
+
+
+
+            <com.google.android.material.chip.Chip
+
+                android:id="@+id/chipHiburan"
+
+                style="@style/Widget.Material3.Chip.Filter"
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:text="Hiburan"
+
+                android:textColor="@color/white"
+
+                app:chipBackgroundColor="@color/surface_card"
+
+                app:checkedIconVisible="false" />
+
+
+
+            <com.google.android.material.chip.Chip
+
+                android:id="@+id/chipOlahraga"
+
+                style="@style/Widget.Material3.Chip.Filter"
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:text="Olahraga"
+
+                android:textColor="@color/white"
+
+                app:chipBackgroundColor="@color/surface_card"
+
+                app:checkedIconVisible="false" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+    </HorizontalScrollView>
+
+
+
+    <androidx.recyclerview.widget.RecyclerView
+
+        android:id="@+id/rvChannels"
+
+        android:layout_width="0dp"
+
+        android:layout_height="0dp"
+
+        android:layout_marginTop="8dp"
+
+        android:clipToPadding="false"
+
+        android:paddingHorizontal="12dp"
+
+        android:paddingBottom="16dp"
+
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/categoryScrollView" />
+
+
+
+    <TextView
+
+        android:id="@+id/tvEmptyState"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:layout_marginHorizontal="32dp"
+
+        android:gravity="center"
+
+        android:text="@string/empty_search"
+
+        android:textColor="@color/text_secondary"
+
+        android:textSize="15sp"
+
+        android:visibility="gone"
+
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/categoryScrollView" />
+
+
+
+    <LinearLayout
+
+        android:id="@+id/settingsContainer"
+
+        android:layout_width="0dp"
+
+        android:layout_height="0dp"
+
+        android:orientation="vertical"
+
+        android:padding="20dp"
+
+        android:visibility="gone"
+
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/headerLayout">
+
+
+
+        <TextView
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            android:text="Pengaturan Aplikasi"
+
+            android:textColor="@color/white"
+
+            android:textSize="18sp"
+
+            android:textStyle="bold" />
+
+
+
+        <com.google.android.material.card.MaterialCardView
+
+            android:layout_width="match_parent"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginTop="16dp"
+
+            app:cardBackgroundColor="@color/surface_card"
+
+            app:cardCornerRadius="12dp"
+
+            app:strokeColor="@color/stroke_subtle"
+
+            app:strokeWidth="1dp">
+
+
+
+            <LinearLayout
+
+                android:layout_width="match_parent"
+
+                android:layout_height="wrap_content"
+
+                android:orientation="vertical"
+
+                android:padding="16dp">
+
+
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+
+                    android:id="@+id/switchAutoFullscreen"
+
+                    android:layout_width="match_parent"
+
+                    android:layout_height="wrap_content"
+
+                    android:checked="true"
+
+                    android:text="Otomatis Layar Penuh (Landscape) saat Memutar"
+
+                    android:textColor="@color/text_primary"
+
+                    android:textSize="15sp" />
+
+
+
+                <View
+
+                    android:layout_width="match_parent"
+
+                    android:layout_height="1dp"
+
+                    android:layout_marginVertical="12dp"
+
+                    android:background="@color/stroke_subtle" />
+
+
+
+                <Button
+
+                    android:id="@+id/btnClearFavorites"
+
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+
+                    android:layout_width="match_parent"
+
+                    android:layout_height="wrap_content"
+
+                    android:text="Hapus Semua Channel Favorit"
+
+                    android:textColor="@color/red_light"
+
+                    app:strokeColor="@color/red_primary" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+
+
+        <com.google.android.material.card.MaterialCardView
+
+            android:layout_width="match_parent"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginTop="16dp"
+
+            app:cardBackgroundColor="@color/surface_card"
+
+            app:cardCornerRadius="12dp"
+
+            app:strokeColor="@color/stroke_subtle"
+
+            app:strokeWidth="1dp">
+
+
+
+            <LinearLayout
+
+                android:layout_width="match_parent"
+
+                android:layout_height="wrap_content"
+
+                android:orientation="vertical"
+
+                android:padding="16dp">
+
+
+
+                <TextView
+
+                    android:layout_width="wrap_content"
+
+                    android:layout_height="wrap_content"
+
+                    android:text="Tentang &amp; Informasi Siaran"
+
+                    android:textColor="@color/white"
+
+                    android:textSize="16sp"
+
+                    android:textStyle="bold" />
+
+
+
+                <TextView
+
+                    android:layout_width="match_parent"
+
+                    android:layout_height="wrap_content"
+
+                    android:layout_marginTop="8dp"
+
+                    android:lineSpacingExtra="4dp"
+
+                    android:text="TV Indonesia Live v1.0.0\n\nAplikasi ini hanya memutar aliran siaran televisi publik resmi (HLS/M3U8) yang disediakan secara terbuka oleh pemegang hak siar. Channel dengan hak siar tertutup atau DRM ditandai sebagai 'Siaran Belum Tersedia'."
+
+                    android:textColor="@color/text_secondary"
+
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+
+        android:id="@+id/bottomNavigation"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:background="@color/surface_dark"
+
+        app:itemIconTint="@color/white"
+
+        app:itemTextColor="@color/white"
+
+        app:labelVisibilityMode="labeled"
+
+        app:layout_constraintBottom_toBottomOf="parent"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:menu="@menu/bottom_nav_menu" />
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+app/src/main/res/layout/item_channel.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+    android:layout_width="match_parent"
+
+    android:layout_height="wrap_content"
+
+    android:layout_margin="6dp"
+
+    android:background="@drawable/bg_card_channel"
+
+    android:clickable="true"
+
+    android:focusable="true"
+
+    android:foreground="?attr/selectableItemBackground"
+
+    android:padding="12dp">
+
+
+
+    <TextView
+
+        android:id="@+id/tvStatusBadge"
+
+        android:layout_width="wrap_content"
+
+        android:layout_height="wrap_content"
+
+        android:background="@drawable/bg_badge_live"
+
+        android:paddingHorizontal="6dp"
+
+        android:paddingVertical="2dp"
+
+        android:text="@string/status_live"
+
+        android:textColor="@color/white"
+
+        android:textSize="10sp"
+
+        android:textStyle="bold"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    <ImageButton
+
+        android:id="@+id/btnFavorite"
+
+        android:layout_width="32dp"
+
+        android:layout_height="32dp"
+
+        android:background="?attr/selectableItemBackgroundBorderless"
+
+        android:contentDescription="Favorit"
+
+        android:src="@android:drawable/btn_star_big_off"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    <com.google.android.material.card.MaterialCardView
+
+        android:id="@+id/logoContainer"
+
+        android:layout_width="0dp"
+
+        android:layout_height="76dp"
+
+        android:layout_marginTop="8dp"
+
+        app:cardBackgroundColor="@color/white"
+
+        app:cardCornerRadius="10dp"
+
+        app:cardElevation="0dp"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/btnFavorite">
+
+
+
+        <ImageView
+
+            android:id="@+id/ivChannelLogo"
+
+            android:layout_width="match_parent"
+
+            android:layout_height="match_parent"
+
+            android:contentDescription="Logo Channel"
+
+            android:padding="10dp"
+
+            android:scaleType="fitCenter"
+
+            android:src="@drawable/ic_tv_placeholder" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+
+
+    <TextView
+
+        android:id="@+id/tvChannelName"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:layout_marginTop="10dp"
+
+        android:ellipsize="end"
+
+        android:gravity="center"
+
+        android:maxLines="1"
+
+        android:text="TVRI Nasional"
+
+        android:textColor="@color/white"
+
+        android:textSize="15sp"
+
+        android:textStyle="bold"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/logoContainer" />
+
+
+
+    <TextView
+
+        android:id="@+id/tvChannelCategory"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:layout_marginTop="2dp"
+
+        android:gravity="center"
+
+        android:text="Nasional"
+
+        android:textColor="@color/text_secondary"
+
+        android:textSize="12sp"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toBottomOf="@id/tvChannelName" />
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+app/src/main/res/layout/activity_player.xml
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+    android:layout_width="match_parent"
+
+    android:layout_height="match_parent"
+
+    android:background="#000000"
+
+    android:keepScreenOn="true">
+
+
+
+    <androidx.media3.ui.PlayerView
+
+        android:id="@+id/playerView"
+
+        android:layout_width="0dp"
+
+        android:layout_height="0dp"
+
+        app:layout_constraintBottom_toBottomOf="parent"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent"
+
+        app:resize_mode="fit"
+
+        app:show_buffering="when_playing"
+
+        app:use_controller="true" />
+
+
+
+    <LinearLayout
+
+        android:id="@+id/topOverlay"
+
+        android:layout_width="0dp"
+
+        android:layout_height="wrap_content"
+
+        android:background="#80000000"
+
+        android:gravity="center_vertical"
+
+        android:orientation="horizontal"
+
+        android:paddingHorizontal="12dp"
+
+        android:paddingVertical="10dp"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent">
+
+
+
+        <ImageButton
+
+            android:id="@+id/btnBack"
+
+            android:layout_width="40dp"
+
+            android:layout_height="40dp"
+
+            android:background="?attr/selectableItemBackgroundBorderless"
+
+            android:contentDescription="Kembali"
+
+            android:src="@android:drawable/ic_menu_revert"
+
+            app:tint="@color/white" />
+
+
+
+        <TextView
+
+            android:id="@+id/tvPlayerTitle"
+
+            android:layout_width="0dp"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginStart="8dp"
+
+            android:layout_weight="1"
+
+            android:ellipsize="end"
+
+            android:maxLines="1"
+
+            android:text="Nama Channel"
+
+            android:textColor="@color/white"
+
+            android:textSize="16sp"
+
+            android:textStyle="bold" />
+
+
+
+        <TextView
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginEnd="10dp"
+
+            android:background="@drawable/bg_badge_live"
+
+            android:paddingHorizontal="8dp"
+
+            android:paddingVertical="3dp"
+
+            android:text="LIVE HD"
+
+            android:textColor="@color/white"
+
+            android:textSize="11sp"
+
+            android:textStyle="bold" />
+
+
+
+        <ImageButton
+
+            android:id="@+id/btnFullscreen"
+
+            android:layout_width="40dp"
+
+            android:layout_height="40dp"
+
+            android:background="?attr/selectableItemBackgroundBorderless"
+
+            android:contentDescription="Layar Penuh"
+
+            android:src="@android:drawable/ic_menu_crop"
+
+            app:tint="@color/white" />
+
+    </LinearLayout>
+
+
+
+    <LinearLayout
+
+        android:id="@+id/errorContainer"
+
+        android:layout_width="wrap_content"
+
+        android:layout_height="wrap_content"
+
+        android:background="@drawable/bg_card_channel"
+
+        android:gravity="center"
+
+        android:orientation="vertical"
+
+        android:padding="24dp"
+
+        android:visibility="gone"
+
+        app:layout_constraintBottom_toBottomOf="parent"
+
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+
+        app:layout_constraintTop_toTopOf="parent">
+
+
+
+        <TextView
+
+            android:id="@+id/tvErrorMessage"
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            android:gravity="center"
+
+            android:text="Gagal memuat siaran langsung.\nPeriksa koneksi internet Anda."
+
+            android:textColor="@color/white"
+
+            android:textSize="15sp" />
+
+
+
+        <Button
+
+            android:id="@+id/btnRetry"
+
+            android:layout_width="wrap_content"
+
+            android:layout_height="wrap_content"
+
+            android:layout_marginTop="14dp"
+
+            android:backgroundTint="@color/red_primary"
+
+            android:text="Coba Lagi"
+
+            android:textColor="@color/white" />
+
+    </LinearLayout>
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+app/src/main/java/com/tvindonesialive/app/TvChannel.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+data class TvChannel(
+
+    val id: String,
+
+    val name: String,
+
+    val category: String,
+
+    val logoUrl: String,
+
+    val streamUrl: String?,
+
+    val unavailableNote: String = "Siaran langsung publik belum tersedia untuk channel ini."
+
+) {
+
+    val isAvailable: Boolean
+
+        get() = !streamUrl.isNullOrBlank()
+
+}
+
+
+
+app/src/main/java/com/tvindonesialive/app/TvChannelData.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+object TvChannelData {
+
+
+
+    fun getAllChannels(): List<TvChannel> {
+
+        return listOf(
+
+            TvChannel(
+
+                id = "tvri",
+
+                name = "TVRI",
+
+                category = "Nasional",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TVRI_2019.svg/512px-TVRI_2019.svg.png",
+
+                streamUrl = "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8"
+
+            ),
+
+            TvChannel(
+
+                id = "cnn_id",
+
+                name = "CNN Indonesia",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/CNN_Indonesia_logo.svg/512px-CNN_Indonesia_logo.svg.png",
+
+                streamUrl = "https://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8"
+
+            ),
+
+            TvChannel(
+
+                id = "cnbc_id",
+
+                name = "CNBC Indonesia",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/CNBC_Indonesia_logo.svg/512px-CNBC_Indonesia_logo.svg.png",
+
+                streamUrl = "https://live.cnbcindonesia.com/livecnbc/smil:cnbctv.smil/playlist.m3u8"
+
+            ),
+
+            TvChannel(
+
+                id = "tvri_sport",
+
+                name = "TVRI Sport",
+
+                category = "Olahraga",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/TVRI_2019.svg/512px-TVRI_2019.svg.png",
+
+                streamUrl = "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8"
+
+            ),
+
+            TvChannel(
+
+                id = "kompas_tv",
+
+                name = "Kompas TV",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Kompas_TV_2017.svg/512px-Kompas_TV_2017.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Silakan tonton melalui portal resmi Kompas.tv."
+
+            ),
+
+            TvChannel(
+
+                id = "metro_tv",
+
+                name = "Metro TV",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Metro_TV_2010.svg/512px-Metro_TV_2010.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Hak siar web dikelola resmi oleh MetroTVNews."
+
+            ),
+
+            TvChannel(
+
+                id = "tvone",
+
+                name = "tvOne",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/TvOne_2023.svg/512px-TvOne_2023.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia secara terbuka untuk pemutar pihak ketiga."
+
+            ),
+
+            TvChannel(
+
+                id = "inews",
+
+                name = "iNews",
+
+                category = "Berita",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/INews_logo.svg/512px-INews_logo.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi hak siar resmi MNC Group."
+
+            ),
+
+            TvChannel(
+
+                id = "rcti",
+
+                name = "RCTI",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/RCTI_logo_2015.svg/512px-RCTI_logo_2015.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi DRM resmi MNC Group."
+
+            ),
+
+            TvChannel(
+
+                id = "sctv",
+
+                name = "SCTV",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/SCTV_Logo.svg/512px-SCTV_Logo.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi DRM resmi Emtek Group."
+
+            ),
+
+            TvChannel(
+
+                id = "indosiar",
+
+                name = "Indosiar",
+
+                category = "Olahraga",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Indosiar_2015.svg/512px-Indosiar_2015.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi DRM resmi Emtek Group."
+
+            ),
+
+            TvChannel(
+
+                id = "mnctv",
+
+                name = "MNCTV",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/MNCTV_logo_2010.svg/512px-MNCTV_logo_2010.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi DRM resmi MNC Group."
+
+            ),
+
+            TvChannel(
+
+                id = "gtv",
+
+                name = "GTV",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/GTV_%28Indonesia%29_logo_2017.svg/512px-GTV_%28Indonesia%29_logo_2017.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia. Dilindungi DRM resmi MNC Group."
+
+            ),
+
+            TvChannel(
+
+                id = "transtv",
+
+                name = "Trans TV",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Trans_TV_2013.svg/512px-Trans_TV_2013.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia untuk akses langsung tanpa autentikasi resmi."
+
+            ),
+
+            TvChannel(
+
+                id = "trans7",
+
+                name = "Trans7",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Trans7_2013.svg/512px-Trans7_2013.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia untuk akses langsung tanpa autentikasi resmi."
+
+            ),
+
+            TvChannel(
+
+                id = "antv",
+
+                name = "ANTV",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/ANTV_2013.svg/512px-ANTV_2013.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia secara terbuka untuk pemutar pihak ketiga."
+
+            ),
+
+            TvChannel(
+
+                id = "rtv",
+
+                name = "RTV",
+
+                category = "Nasional",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/RTV_2014.svg/512px-RTV_2014.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia untuk akses publik langsung."
+
+            ),
+
+            TvChannel(
+
+                id = "net_tv",
+
+                name = "NET.",
+
+                category = "Hiburan",
+
+                logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/NET._logo_2013.svg/512px-NET._logo_2013.svg.png",
+
+                streamUrl = null,
+
+                unavailableNote = "Siaran belum tersedia untuk akses publik langsung."
+
+            )
+
+        )
+
+    }
+
+}
+
+
+
+app/src/main/java/com/tvindonesialive/app/PrefsManager.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+import android.content.Context
+
+import android.content.SharedPreferences
+
+
+
+class PrefsManager(context: Context) {
+
+
+
+    private val prefs: SharedPreferences =
+
+        context.getSharedPreferences("tv_indonesia_live_prefs", Context.MODE_PRIVATE)
+
+
+
+    companion object {
+
+        private const val KEY_FAVORITES = "favorite_channel_ids"
+
+        private const val KEY_AUTO_FULLSCREEN = "auto_fullscreen"
+
+    }
+
+
+
+    fun getFavoriteIds(): Set<String> {
+
+        return prefs.getStringSet(KEY_FAVORITES, emptySet()) ?: emptySet()
+
+    }
+
+
+
+    fun isFavorite(channelId: String): Boolean {
+
+        return getFavoriteIds().contains(channelId)
+
+    }
+
+
+
+    fun toggleFavorite(channelId: String): Boolean {
+
+        val current = getFavoriteIds().toMutableSet()
+
+        val isNowFavorite = if (current.contains(channelId)) {
+
+            current.remove(channelId)
+
+            false
+
+        } else {
+
+            current.add(channelId)
+
+            true
+
+        }
+
+        prefs.edit().putStringSet(KEY_FAVORITES, current).apply()
+
+        return isNowFavorite
+
+    }
+
+
+
+    fun clearAllFavorites() {
+
+        prefs.edit().remove(KEY_FAVORITES).apply()
+
+    }
+
+
+
+    var isAutoFullscreen: Boolean
+
+        get() = prefs.getBoolean(KEY_AUTO_FULLSCREEN, true)
+
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_FULLSCREEN, value).apply()
+
+}
+
+
+
+app/src/main/java/com/tvindonesialive/app/ChannelAdapter.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+import android.view.LayoutInflater
+
+import android.view.ViewGroup
+
+import androidx.core.content.ContextCompat
+
+import androidx.recyclerview.widget.RecyclerView
+
+import coil.load
+
+import com.tvindonesialive.app.databinding.ItemChannelBinding
+
+
+
+class ChannelAdapter(
+
+    private var channels: List<TvChannel>,
+
+    private val prefsManager: PrefsManager,
+
+    private val onChannelClick: (TvChannel) -> Unit,
+
+    private val onFavoriteChanged: () -> Unit
+
+) : RecyclerView.Adapter<ChannelAdapter.ChannelViewHolder>() {
+
+
+
+    inner class ChannelViewHolder(val binding: ItemChannelBinding) :
+
+        RecyclerView.ViewHolder(binding.root)
+
+
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChannelViewHolder {
+
+        val binding = ItemChannelBinding.inflate(
+
+            LayoutInflater.from(parent.context),
+
+            parent,
+
+            false
+
+        )
+
+        return ChannelViewHolder(binding)
+
+    }
+
+
+
+    override fun onBindViewHolder(holder: ChannelViewHolder, position: Int) {
+
+        val channel = channels[position]
+
+        val context = holder.itemView.context
+
+
+
+        with(holder.binding) {
+
+            tvChannelName.text = channel.name
+
+            tvChannelCategory.text = channel.category
+
+
+
+            ivChannelLogo.load(channel.logoUrl) {
+
+                crossfade(true)
+
+                placeholder(R.drawable.ic_tv_placeholder)
+
+                error(R.drawable.ic_tv_placeholder)
+
+            }
+
+
+
+            if (channel.isAvailable) {
+
+                tvStatusBadge.text = context.getString(R.string.status_live)
+
+                tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_live)
+
+                root.alpha = 1.0f
+
+            } else {
+
+                tvStatusBadge.text = "Belum Tersedia"
+
+                tvStatusBadge.setBackgroundColor(
+
+                    ContextCompat.getColor(context, R.color.status_unavailable)
+
+                )
+
+                root.alpha = 0.78f
+
+            }
+
+
+
+            updateFavoriteIcon(holder, prefsManager.isFavorite(channel.id))
+
+
+
+            btnFavorite.setOnClickListener {
+
+                val nowFav = prefsManager.toggleFavorite(channel.id)
+
+                updateFavoriteIcon(holder, nowFav)
+
+                onFavoriteChanged()
+
+            }
+
+
+
+            root.setOnClickListener {
+
+                onChannelClick(channel)
+
+            }
+
+        }
+
+    }
+
+
+
+    private fun updateFavoriteIcon(holder: ChannelViewHolder, isFav: Boolean) {
+
+        val iconRes = if (isFav) {
+
+            android.R.drawable.btn_star_big_on
+
+        } else {
+
+            android.R.drawable.btn_star_big_off
+
+        }
+
+        holder.binding.btnFavorite.setImageResource(iconRes)
+
+    }
+
+
+
+    override fun getItemCount(): Int = channels.size
+
+
+
+    fun updateData(newChannels: List<TvChannel>) {
+
+        channels = newChannels
+
+        notifyDataSetChanged()
+
+    }
+
+}
+
+
+
+app/src/main/java/com/tvindonesialive/app/MainActivity.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+import android.content.Intent
+
+import android.os.Bundle
+
+import android.text.Editable
+
+import android.text.TextWatcher
+
+import android.view.View
+
+import androidx.appcompat.app.AppCompatActivity
+
+import androidx.recyclerview.widget.GridLayoutManager
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+import com.google.android.material.snackbar.Snackbar
+
+import com.tvindonesialive.app.databinding.ActivityMainBinding
+
+
+
+class MainActivity : AppCompatActivity() {
+
+
+
+    private lateinit var binding: ActivityMainBinding
+
+    private lateinit var prefsManager: PrefsManager
+
+    private lateinit var channelAdapter: ChannelAdapter
+
+
+
+    private val allChannels: List<TvChannel> by lazy { TvChannelData.getAllChannels() }
+
+    private var selectedCategory: String = "Semua"
+
+    private var searchQuery: String = ""
+
+    private var currentTabId: Int = R.id.menu_home
+
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+
+        setContentView(binding.root)
+
+
+
+        prefsManager = PrefsManager(this)
+
+
+
+        setupRecyclerView()
+
+        setupSearch()
+
+        setupCategoryChips()
+
+        setupBottomNavigation()
+
+        setupSettings()
+
+
+
+        filterChannels()
+
+    }
+
+
+
+    private fun setupRecyclerView() {
+
+        val screenWidthDp = resources.configuration.screenWidthDp
+
+        val spanCount = when {
+
+            screenWidthDp >= 840 -> 4
+
+            screenWidthDp >= 600 -> 3
+
+            else -> 2
+
+        }
+
+
+
+        channelAdapter = ChannelAdapter(
+
+            channels = allChannels,
+
+            prefsManager = prefsManager,
+
+            onChannelClick = { channel -> handleChannelSelection(channel) },
+
+            onFavoriteChanged = {
+
+                if (currentTabId == R.id.menu_favorite) {
+
+                    filterChannels()
+
+                }
+
+            }
+
+        )
+
+
+
+        binding.rvChannels.apply {
+
+            layoutManager = GridLayoutManager(this@MainActivity, spanCount)
+
+            adapter = channelAdapter
+
+            setHasFixedSize(true)
+
+        }
+
+    }
+
+
+
+    private fun setupSearch() {
+
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+                searchQuery = s?.toString()?.trim().orEmpty()
+
+                filterChannels()
+
+            }
+
+            override fun afterTextChanged(s: Editable?) {}
+
+        })
+
+    }
+
+
+
+    private fun setupCategoryChips() {
+
+        binding.chipGroupCategory.setOnCheckedStateChangeListener { _, checkedIds ->
+
+            val checkedId = checkedIds.firstOrNull() ?: R.id.chipAll
+
+            selectedCategory = when (checkedId) {
+
+                R.id.chipNasional -> "Nasional"
+
+                R.id.chipBerita -> "Berita"
+
+                R.id.chipHiburan -> "Hiburan"
+
+                R.id.chipOlahraga -> "Olahraga"
+
+                else -> "Semua"
+
+            }
+
+            filterChannels()
+
+        }
+
+    }
+
+
+
+    private fun setupBottomNavigation() {
+
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+
+            currentTabId = item.itemId
+
+            when (item.itemId) {
+
+                R.id.menu_home -> {
+
+                    binding.tvHeaderTitle.text = getString(R.string.app_name)
+
+                    showChannelGridView(showCategoryChips = true)
+
+                    selectedCategory = "Semua"
+
+                    binding.chipAll.isChecked = true
+
+                    filterChannels()
+
+                    true
+
+                }
+
+                R.id.menu_category -> {
+
+                    binding.tvHeaderTitle.text = "Kategori Siaran"
+
+                    showChannelGridView(showCategoryChips = true)
+
+                    filterChannels()
+
+                    true
+
+                }
+
+                R.id.menu_favorite -> {
+
+                    binding.tvHeaderTitle.text = "Channel Favorit"
+
+                    showChannelGridView(showCategoryChips = false)
+
+                    filterChannels()
+
+                    true
+
+                }
+
+                R.id.menu_settings -> {
+
+                    binding.tvHeaderTitle.text = "Pengaturan"
+
+                    showSettingsView()
+
+                    true
+
+                }
+
+                else -> false
+
+            }
+
+        }
+
+    }
+
+
+
+    private fun showChannelGridView(showCategoryChips: Boolean) {
+
+        binding.settingsContainer.visibility = View.GONE
+
+        binding.searchLayout.visibility = View.VISIBLE
+
+        binding.rvChannels.visibility = View.VISIBLE
+
+        binding.categoryScrollView.visibility = if (showCategoryChips) View.VISIBLE else View.GONE
+
+    }
+
+
+
+    private fun showSettingsView() {
+
+        binding.searchLayout.visibility = View.GONE
+
+        binding.categoryScrollView.visibility = View.GONE
+
+        binding.rvChannels.visibility = View.GONE
+
+        binding.tvEmptyState.visibility = View.GONE
+
+        binding.settingsContainer.visibility = View.VISIBLE
+
+    }
+
+
+
+    private fun filterChannels() {
+
+        val favoriteIds = prefsManager.getFavoriteIds()
+
+
+
+        val filtered = allChannels.filter { channel ->
+
+            val matchesTab = if (currentTabId == R.id.menu_favorite) {
+
+                favoriteIds.contains(channel.id)
+
+            } else {
+
+                true
+
+            }
+
+
+
+            val matchesCategory = if (currentTabId == R.id.menu_favorite || selectedCategory == "Semua") {
+
+                true
+
+            } else {
+
+                channel.category.equals(selectedCategory, ignoreCase = true)
+
+            }
+
+
+
+            val matchesQuery = if (searchQuery.isEmpty()) {
+
+                true
+
+            } else {
+
+                channel.name.contains(searchQuery, ignoreCase = true) ||
+
+                        channel.category.contains(searchQuery, ignoreCase = true)
+
+            }
+
+
+
+            matchesTab && matchesCategory && matchesQuery
+
+        }
+
+
+
+        channelAdapter.updateData(filtered)
+
+
+
+        if (filtered.isEmpty() && currentTabId != R.id.menu_settings) {
+
+            binding.tvEmptyState.visibility = View.VISIBLE
+
+            binding.tvEmptyState.text = if (currentTabId == R.id.menu_favorite && searchQuery.isEmpty()) {
+
+                getString(R.string.empty_favorite)
+
+            } else {
+
+                getString(R.string.empty_search)
+
+            }
+
+        } else {
+
+            binding.tvEmptyState.visibility = View.GONE
+
+        }
+
+    }
+
+
+
+    private fun handleChannelSelection(channel: TvChannel) {
+
+        if (channel.isAvailable && !channel.streamUrl.isNullOrBlank()) {
+
+            val intent = Intent(this, PlayerActivity::class.java).apply {
+
+                putExtra(PlayerActivity.EXTRA_CHANNEL_NAME, channel.name)
+
+                putExtra(PlayerActivity.EXTRA_STREAM_URL, channel.streamUrl)
+
+            }
+
+            startActivity(intent)
+
+        } else {
+
+            MaterialAlertDialogBuilder(this)
+
+                .setTitle("${channel.name} - Siaran Belum Tersedia")
+
+                .setMessage(channel.unavailableNote)
+
+                .setPositiveButton("Mengerti", null)
+
+                .show()
+
+        }
+
+    }
+
+
+
+    private fun setupSettings() {
+
+        binding.switchAutoFullscreen.isChecked = prefsManager.isAutoFullscreen
+
+        binding.switchAutoFullscreen.setOnCheckedChangeListener { _, isChecked ->
+
+            prefsManager.isAutoFullscreen = isChecked
+
+        }
+
+
+
+        binding.btnClearFavorites.setOnClickListener {
+
+            prefsManager.clearAllFavorites()
+
+            Snackbar.make(binding.root, "Semua channel favorit telah dihapus.", Snackbar.LENGTH_SHORT).show()
+
+        }
+
+    }
+
+}
+
+
+
+app/src/main/java/com/tvindonesialive/app/PlayerActivity.kt
+
+
+
+package com.tvindonesialive.app
+
+
+
+import android.content.pm.ActivityInfo
+
+import android.os.Bundle
+
+import android.view.View
+
+import androidx.annotation.OptIn
+
+import androidx.appcompat.app.AppCompatActivity
+
+import androidx.core.view.WindowCompat
+
+import androidx.core.view.WindowInsetsCompat
+
+import androidx.core.view.WindowInsetsControllerCompat
+
+import androidx.media3.common.MediaItem
+
+import androidx.media3.common.MimeTypes
+
+import androidx.media3.common.PlaybackException
+
+import androidx.media3.common.Player
+
+import androidx.media3.common.util.UnstableApi
+
+import androidx.media3.exoplayer.DefaultLoadControl
+
+import androidx.media3.exoplayer.ExoPlayer
+
+import com.tvindonesialive.app.databinding.ActivityPlayerBinding
+
+
+
+class PlayerActivity : AppCompatActivity() {
+
+
+
+    companion object {
+
+        const val EXTRA_CHANNEL_NAME = "extra_channel_name"
+
+        const val EXTRA_STREAM_URL = "extra_stream_url"
+
+    }
+
+
+
+    private lateinit var binding: ActivityPlayerBinding
+
+    private var exoPlayer: ExoPlayer? = null
+
+    private var streamUrl: String? = null
+
+    private var isLandscapeFullscreen: Boolean = false
+
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityPlayerBinding.inflate(layoutInflater)
+
+        setContentView(binding.root)
+
+
+
+        val channelName = intent.getStringExtra(EXTRA_CHANNEL_NAME) ?: "Live TV"
+
+        streamUrl = intent.getStringExtra(EXTRA_STREAM_URL)
+
+
+
+        binding.tvPlayerTitle.text = channelName
+
+
+
+        val prefsManager = PrefsManager(this)
+
+        if (prefsManager.isAutoFullscreen) {
+
+            enterFullscreenLandscape()
+
+        }
+
+
+
+        setupControls()
+
+    }
+
+
+
+    private fun setupControls() {
+
+        binding.btnBack.setOnClickListener {
+
+            finish()
+
+        }
+
+
+
+        binding.btnFullscreen.setOnClickListener {
+
+            if (isLandscapeFullscreen) {
+
+                exitFullscreenLandscape()
+
+            } else {
+
+                enterFullscreenLandscape()
+
+            }
+
+        }
+
+
+
+        binding.btnRetry.setOnClickListener {
+
+            binding.errorContainer.visibility = View.GONE
+
+            initializePlayer()
+
+        }
+
+    }
+
+
+
+    private fun enterFullscreenLandscape() {
+
+        isLandscapeFullscreen = true
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+
+        hideSystemBars()
+
+    }
+
+
+
+    private fun exitFullscreenLandscape() {
+
+        isLandscapeFullscreen = false
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+        showSystemBars()
+
+    }
+
+
+
+    private fun hideSystemBars() {
+
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+
+        windowInsetsController.systemBarsBehavior =
+
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+
+    }
+
+
+
+    private fun showSystemBars() {
+
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+
+        windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+
+    }
+
+
+
+    @OptIn(UnstableApi::class)
+
+    private fun initializePlayer() {
+
+        val url = streamUrl
+
+        if (url.isNullOrBlank()) {
+
+            showError("URL siaran tidak valid atau belum tersedia.")
+
+            return
+
+        }
+
+
+
+        try {
+
+            releasePlayer()
+
+
+
+            val loadControl = DefaultLoadControl.Builder()
+
+                .setBufferDurationsMs(
+
+                    15_000,
+
+                    30_000,
+
+                    1_500,
+
+                    3_000
+
+                )
+
+                .build()
+
+
+
+            exoPlayer = ExoPlayer.Builder(this)
+
+                .setLoadControl(loadControl)
+
+                .build()
+
+                .also { player ->
+
+                    binding.playerView.player = player
+
+
+
+                    val mediaItem = MediaItem.Builder()
+
+                        .setUri(url)
+
+                        .setMimeType(MimeTypes.APPLICATION_M3U8)
+
+                        .build()
+
+
+
+                    player.setMediaItem(mediaItem)
+
+                    player.playWhenReady = true
+
+
+
+                    player.addListener(object : Player.Listener {
+
+                        override fun onPlayerError(error: PlaybackException) {
+
+                            showError("Siaran terputus atau server sedang sibuk.\n(${error.errorCodeName})")
+
+                        }
+
+
+
+                        override fun onPlaybackStateChanged(playbackState: Int) {
+
+                            if (playbackState == Player.STATE_READY) {
+
+                                binding.errorContainer.visibility = View.GONE
+
+                            }
+
+                        }
+
+                    })
+
+
+
+                    player.prepare()
+
+                }
+
+        } catch (e: Exception) {
+
+            showError("Terjadi kesalahan pada pemutar video: ${e.localizedMessage}")
+
+        }
+
+    }
+
+
+
+    private fun showError(message: String) {
+
+        binding.tvErrorMessage.text = message
+
+        binding.errorContainer.visibility = View.VISIBLE
+
+    }
+
+
+
+    private fun releasePlayer() {
+
+        exoPlayer?.let { player ->
+
+            player.stop()
+
+            player.release()
+
+        }
+
+        exoPlayer = null
+
+    }
+
+
+
+    override fun onStart() {
+
+        super.onStart()
+
+        initializePlayer()
+
+    }
+
+
+
+    override fun onStop() {
+
+        super.onStop()
+
+        releasePlayer()
+
+    }
+
+}
