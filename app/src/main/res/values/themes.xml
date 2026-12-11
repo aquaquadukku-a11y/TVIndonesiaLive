@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.TVIndonesiaLive" parent="Theme.Material3.Dark.NoActionBar">
+
+        <item name="colorPrimary">@color/red_primary</item>
+
+        <item name="colorOnPrimary">@color/white</item>
+
+        <item name="android:windowBackground">@color/black_bg</item>
+
+        <item name="android:statusBarColor">@color/black_bg</item>
+
+        <item name="android:navigationBarColor">@color/surface_dark</item>
+
+    </style>
+
+
+
+    <style name="Theme.TVIndonesiaLive.Fullscreen" parent="Theme.TVIndonesiaLive">
+
+        <item name="android:windowFullscreen">true</item>
+
+        <item name="android:windowBackground">#000000</item>
+
+    </style>
+
+</resources>
