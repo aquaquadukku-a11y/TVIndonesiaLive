@@ -1,0 +1,23 @@
+<resources>
+
+    <string name="app_name">TV Indonesia Live</string>
+
+    <string name="search_hint">Cari channel TV (contoh: TVRI, CNN, Kompas)...</string>
+
+    <string name="nav_home">Beranda</string>
+
+    <string name="nav_category">Kategori</string>
+
+    <string name="nav_favorite">Favorit</string>
+
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="status_live">LIVE HD</string>
+
+    <string name="status_unavailable">Siaran Belum Tersedia</string>
+
+    <string name="empty_favorite">Belum ada channel favorit.\nTekan ikon bintang pada kartu channel untuk menyimpan.</string>
+
+    <string name="empty_search">Channel tidak ditemukan.</string>
+
+</resources>
